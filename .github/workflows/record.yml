@@ -1,0 +1,68 @@
+# Records app screens in the iOS Simulator for how-to guides.
+name: record
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: 'UI tests to run, one recording each (space separated, e.g. "Crawl/testCrawl Guides/testGuide05")'
+        default: 'Crawl/testCrawl'
+      device:
+        description: 'Simulator name'
+        default: 'iPhone 17 Pro'
+permissions: {contents: write}
+jobs:
+  sim:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      TESTS: ${{ inputs.tests }}
+      DEVICE: ${{ inputs.device }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and sign the app
+        env:
+          APP_PASS: ${{ secrets.APP_PASS }}
+        run: |
+          export PATH="$(brew --prefix openssl@3)/bin:$PATH"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APP_PASS -in app.tgz.enc | tar xz
+          codesign --force --sign - --timestamp=none Madeira.app
+          which xcodegen || brew install xcodegen
+          xcodegen
+      - name: Boot simulator and install
+        run: |
+          xcrun simctl list devices available > devices.txt
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name']==os.environ['DEVICE']][-1])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID
+          xcrun simctl ui $UDID appearance dark
+          xcrun simctl status_bar $UDID override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName ''
+          xcrun simctl install $UDID Madeira.app
+      - name: Build the UI tests
+        run: xcodebuild build-for-testing -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd > build.log 2>&1
+      - name: Run and record
+        run: |
+          mkdir -p out
+          for t in $TESTS; do
+            n=${t##*/}
+            xcrun simctl io $UDID recordVideo --codec h264 --force out/$n.mov 2> out/$n.rec.txt &
+            REC=$!
+            for i in $(seq 200); do grep -q "Recording started" out/$n.rec.txt && break; sleep 0.1; done
+            python3 -c "import time;print('RECORDING-STARTED %.3f'%time.time())" > out/$n.start.txt
+            xcodebuild test-without-building -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd -only-testing:MadeiraUITests/$t -resultBundlePath $n.xcresult > $n.log 2>&1 || echo "$t failed" >> out/failed.txt
+            kill -INT $REC; wait $REC || true
+            grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
+            tail -40 $n.log > out/$n.tail.txt
+            xcrun xcresulttool export attachments --path $n.xcresult --output-path out/$n.shots || true
+          done
+          cp devices.txt out/
+      - name: Push results to a results branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out; cp build.log out/ 2>/dev/null || true
+          export PATH="$(brew --prefix openssl@3)/bin:$PATH"
+          mkdir r; tar czf - out | openssl cms -encrypt -binary -stream -aes256 -outform DER -out r/results.cms results-cert.pem
+          cd r; git init -q; git checkout -q -b r; git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "run $GITHUB_RUN_ID"
+          git push -qf https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY r:refs/heads/results-$GITHUB_RUN_ID

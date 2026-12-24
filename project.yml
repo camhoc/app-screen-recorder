@@ -1,0 +1,17 @@
+name: MadeiraSim
+options: {bundleIdPrefix: com.willfaust}
+targets:
+  MadeiraUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources: [sim/UITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.willfaust.madeira.uitests
+        SWIFT_VERSION: "5.0"
+schemes:
+  MadeiraUITests:
+    build: {targets: {MadeiraUITests: [test]}}
+    test: {targets: [MadeiraUITests]}
