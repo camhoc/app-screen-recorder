@@ -81,7 +81,7 @@ class GuideCase: XCTestCase {
 
     /// Scrolls slowly until the text is clear of the floating bars.
     func reveal(_ label: String, exact: Bool = false, row: Bool = false, under: String? = nil, tries: Int = 14) -> Node? {
-        let isTab = ["Library", "Store", "Downloads", "Settings", "Search", "Add a Game"].contains(label)
+        let isTab = ["Library", "Store", "Downloads", "Settings", "Search", "Add a Game", "JIT and Memory+"].contains(label)
         for _ in 0..<tries {
             if let e = find(label, exact: exact, row: row, under: under) {
                 if e.frame.midY > 120, e.frame.midY < screen.height - 130 { return e }
@@ -123,7 +123,7 @@ class GuideCase: XCTestCase {
         pause(3)
         quietStart()
         for label in path {
-            guard let e = reveal(label, row: label != "Library") else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
+            guard let e = reveal(label, exact: label == "JIT", row: label != "Library") else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
         }
         pause(0.4)

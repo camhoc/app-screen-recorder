@@ -33,7 +33,7 @@ final class Guides: GuideCase {
         tap("Game Page"); shot("g03-1")
         fresh(game, "Game Page")
         step(2, "Tap Steam, then Steam starts")
-        tap("Steam"); shot("g03-2")
+        tap("Steam", row: true); shot("g03-2")
         tap("Steam starts"); shot("g03-3")
         tap("FalloutNV.exe"); shot("g03-4"); pause(1)
         fresh(game, "Game Page")
@@ -68,6 +68,25 @@ final class Guides: GuideCase {
         fresh("Settings", "Runtimes")
         step(4, "Wine Mono, XAudio2 and Gecko")
         pause(1); scroll(5); shot("g06-4")
+    }
+
+    func testGuide07() {
+        fresh(game, "Game Page")
+        step(2, "Game page › Get Help")
+        tap("Get Help", row: true, then: 3); shot("g07-1")           // Send Report is not tapped: it would send one
+        tap("See What's Sent", then: 3); shot("g07-2"); pause(1)
+    }
+
+    func testGuide09() {
+        fresh("Library")
+        step(1, "Library: tap the JIT button")
+        tap("JIT and Memory+", row: true, then: 2.5); shot("g09-1"); pause(1)
+        fresh("Settings", "JIT")
+        step(3, "Settings › JIT › JIT method")
+        tap("JIT method", then: 2); shot("g09-2"); pause(1)
+        fresh("Settings", "JIT")
+        step(4, "Tap Help with JIT")
+        tap("Help with JIT", then: 2); shot("g09-3"); scroll(2); shot("g09-4")
     }
 
     func testGuide08() {

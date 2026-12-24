@@ -13,6 +13,8 @@ steam = "Program Files (x86)/Steam/steamapps"
 env.MADEIRA_NEW_YEAR_SPINNER = 0
 env.MADEIRA_NEW_YEAR_SKY = 0
 env.MADEIRA_PLAYER_ID = 0
+env.MADEIRA_LOG_OUTBOX = 0
+env.MADEIRA_CRASH_REPORT = 0
 """)
 
 # title, Steam app id, folder, programs, bits, from Steam?, when last played (newest first)
