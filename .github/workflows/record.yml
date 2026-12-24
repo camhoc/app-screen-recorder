@@ -40,6 +40,7 @@ jobs:
       - name: Build the UI tests
         run: xcodebuild build-for-testing -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd > build.log 2>&1
       - name: Run and record
+        timeout-minutes: 14
         run: |
           mkdir -p out
           for t in $TESTS; do
@@ -50,6 +51,10 @@ jobs:
             python3 -c "import time;print('RECORDING-STARTED %.3f'%time.time())" > out/$n.start.txt
             xcodebuild test-without-building -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd -only-testing:MadeiraUITests/$t -resultBundlePath $n.xcresult > $n.log 2>&1 || echo "$t failed" >> out/failed.txt
             kill -INT $REC; wait $REC || true
+            case $n in
+              testCrawl) rm out/$n.mov ;;
+              *) avconvert -s out/$n.mov -o out/$n.small.mov -p Preset1280x720 --replace && rm out/$n.mov ;;
+            esac
             grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
             tail -40 $n.log > out/$n.tail.txt
             xcrun xcresulttool export attachments --path $n.xcresult --output-path out/$n.shots || true
@@ -62,7 +67,7 @@ jobs:
         run: |
           mkdir -p out; cp build.log out/ 2>/dev/null || true
           export PATH="$(brew --prefix openssl@3)/bin:$PATH"
-          mkdir r; tar czf - out | openssl cms -encrypt -binary -stream -aes256 -outform DER -out r/results.cms results-cert.pem
+          mkdir r; tar czf - out | openssl cms -encrypt -binary -stream -aes256 -outform DER results-cert.pem | split -b 45m - r/results.cms.
           cd r; git init -q; git checkout -q -b r; git add -A
           git -c user.name=ci -c user.email=ci@example.com commit -qm "run $GITHUB_RUN_ID"
           git push -qf https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY r:refs/heads/results-$GITHUB_RUN_ID

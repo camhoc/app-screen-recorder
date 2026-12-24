@@ -5,12 +5,14 @@ import XCTest
 class GuideCase: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.willfaust.madeora.uisim")
 
+    var screen = CGRect(x: 0, y: 0, width: 402, height: 874)
+
     override func setUp() {
         continueAfterFailure = true
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
-        let f = app.windows.firstMatch.frame
-        log("SCREEN \(f.width) \(f.height)")
+        screen = app.frame
+        log("SCREEN \(screen.width) \(screen.height)")
         pause(3)
     }
 
@@ -24,36 +26,62 @@ class GuideCase: XCTestCase {
     /// Starts a guide step; the video is cut here.
     func step(_ n: Int, _ title: String) { log("STEP \(n) \(title)") }
 
+    struct Node { let label: String, frame: CGRect, type: XCUIElement.ElementType, on: Bool }
+
+    /// Everything on the screen, read in one go (asking for elements one by one is very slow).
+    func nodes() -> [Node] {
+        guard let root = try? app.snapshot() else { return [] }
+        var out: [Node] = []
+        func walk(_ s: XCUIElementSnapshot) {
+            let l = s.label.isEmpty ? (s.value as? String ?? "") : s.label
+            if !l.isEmpty { out.append(Node(label: l, frame: s.frame, type: s.elementType, on: s.isSelected)) }
+            s.children.forEach(walk)
+        }
+        walk(root)
+        return out
+    }
+
     func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways; add(a)
-        let t = XCTAttachment(string: app.debugDescription)
-        t.name = name + "-tree"; t.lifetime = .keepAlways; add(t)
+        let list = nodes().map { "\($0.type.rawValue) [\(Int($0.frame.minX)) \(Int($0.frame.minY)) \(Int($0.frame.width)) \(Int($0.frame.height))]\($0.on ? " *" : "") \($0.label)" }
+        let t = XCTAttachment(string: list.joined(separator: "\n"))
+        t.name = name + "-list"; t.lifetime = .keepAlways; add(t)
     }
 
-    /// Any on-screen element whose label is, or starts with, the text.
-    func find(_ label: String, exact: Bool = false) -> XCUIElement? {
-        let p = exact ? NSPredicate(format: "label ==[c] %@", label) : NSPredicate(format: "label BEGINSWITH[c] %@", label)
-        for q in [app.buttons, app.cells, app.switches, app.staticTexts, app.otherElements] {
-            for e in q.matching(p).allElementsBoundByIndex.prefix(8) where e.exists && e.isHittable { return e }
+    /// The on-screen element whose label is, or starts with, the text. Buttons, rows and switches come before plain text.
+    func find(_ label: String, exact: Bool = false) -> Node? {
+        let want = label.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        let hits = nodes().filter {
+            let l = $0.label.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+            return (exact ? l == want : l.hasPrefix(want)) && $0.frame.width > 1 && screen.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY))
+                && $0.type != .application && $0.type != .window
         }
-        return nil
+        return hits.first { [.button, .cell, .switch, .tab].contains($0.type) } ?? hits.first
+    }
+
+    func press(_ n: Node, hold: Double = 0) {
+        let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: n.frame.midX, dy: n.frame.midY))
+        if hold > 0 { c.press(forDuration: hold) } else { c.tap() }
     }
 
     /// Scrolls slowly until the text is clear of the floating bars.
-    func reveal(_ label: String, exact: Bool = false, tries: Int = 14) -> XCUIElement? {
-        let h = app.windows.firstMatch.frame.height
+    func reveal(_ label: String, exact: Bool = false, tries: Int = 14) -> Node? {
         for _ in 0..<tries {
-            if let e = find(label, exact: exact), e.frame.midY > 120, e.frame.midY < h - 130 { return e }
+            if let e = find(label, exact: exact) {
+                if e.frame.midY > 120, e.frame.midY < screen.height - 130 { return e }
+                if e.frame.midY >= screen.height - 90 { return e }      // the tab bar itself
+            }
+            let before = nodes().map(\.frame.minY)
             drag(up: true)
+            if nodes().map(\.frame.minY) == before { break }           // the end of the list
         }
         return find(label, exact: exact)
     }
 
     func drag(up: Bool, by d: CGFloat = 0.32) {
-        let w = app.windows.firstMatch
-        let a = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.34))
-        let b = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 - d : 0.34 + d))
+        let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.34))
+        let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 - d : 0.34 + d))
         a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.15)
     }
 
@@ -65,16 +93,16 @@ class GuideCase: XCTestCase {
         let f = e.frame
         pause(0.9)                                       // time to read the screen before the tap
         log("TAP \(f.minX) \(f.minY) \(f.width) \(f.height) \(hold) \(label)")
-        let c = e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        if hold > 0 { c.press(forDuration: hold) } else { c.tap() }
+        press(e, hold: hold)
         log("TAPPED \(label)")
         pause(wait)
         return true
     }
 
+    /// The round back button at the top left.
     func back() {
-        if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() }
-        pause(1)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 84)).tap()
+        pause(0.8)
     }
 
     /// Past the first-run setup and any message box, without recording it as a step.
@@ -82,7 +110,7 @@ class GuideCase: XCTestCase {
         for _ in 0..<8 {
             var hit = false
             for l in ["Skip setup", "I'll do this later", "Set up later", "Not now", "Not Now", "Close", "OK", "Done", "Don’t Allow"] {
-                if let e = find(l, exact: true) { e.tap(); pause(1); hit = true; break }
+                if let e = find(l, exact: true) { press(e); pause(1); hit = true; break }
             }
             if !hit { break }
         }
