@@ -107,6 +107,14 @@ final class Guides: GuideCase {
         scroll(2); shot("g08-6")
     }
 
+    /// Nothing can start here (the engine is left out): this shows what the starting screen does by itself.
+    func testGuide10() {
+        fresh("Library")
+        step(1, "Tap Play: the starting screen")
+        tap("Play", exact: true, row: true, then: 1.5)
+        for i in 1...6 { shot("g10-\(i)"); pause(2) }
+    }
+
     func testGuide11() {
         fresh("Settings")
         step(1, "Settings › Stores: pick one to sign in")
