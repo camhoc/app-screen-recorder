@@ -107,6 +107,7 @@ class GuideCase: XCTestCase {
         app.terminate(); app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
         pause(3)
+        quietStart()
         for label in path {
             guard let e = reveal(label) else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
@@ -125,12 +126,11 @@ class GuideCase: XCTestCase {
 
     /// Past the first-run setup and any message box, without recording it as a step.
     func quietStart() {
+        let ways = ["Skip setup", "I'll do this later", "Set up later", "Not now", "Not Now", "Close", "OK", "Done", "Don't Allow"]
         for _ in 0..<8 {
-            var hit = false
-            for l in ["Skip setup", "I'll do this later", "Set up later", "Not now", "Not Now", "Close", "OK", "Done", "Don’t Allow"] {
-                if let e = find(l, exact: true) { press(e); pause(1); hit = true; break }
-            }
-            if !hit { break }
+            guard let e = nodes().first(where: { n in
+                ways.contains(n.label.replacingOccurrences(of: "\u{2019}", with: "'")) && n.type == .button && n.frame.width > 1 }) else { break }
+            log("SKIP \(e.label)"); press(e); pause(1.2)
         }
         log("READY")
     }

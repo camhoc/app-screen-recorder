@@ -6,6 +6,16 @@ final class Guides: GuideCase {
 
     private let game = "Fallout: New Vegas"
 
+    /// Runs first: the setup shows until it is finished or skipped.
+    func testGuide01() {
+        step(3, "First open: tap Get started")
+        shot("g01-0"); tap("Get started"); shot("g01-1")
+        for i in 2..<8 {
+            guard let e = ["I'll do this later", "Not now", "Skip", "Continue", "Done"].compactMap({ find($0) }).first else { break }
+            tap(e.label, exact: true); shot("g01-\(i)")
+        }
+    }
+
     func testGuide02() {
         fresh("Settings")
         step(1, "Settings › Steam and Dock › Sign in to Steam")
