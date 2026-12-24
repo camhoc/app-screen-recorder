@@ -25,6 +25,9 @@ jobs:
         run: |
           export PATH="$(brew --prefix openssl@3)/bin:$PATH"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APP_PASS -in app.tgz.enc | tar xz
+          # The version players see, and a placeholder where the game engine's Steam helper would be (nothing runs).
+          plutil -replace MadeiraBuild -string "Madeira 0.3.6" Madeira.app/Info.plist
+          mkdir -p Madeira.app/arm64ec-windows; printf MZ > Madeira.app/arm64ec-windows/dockhost.exe
           codesign --force --sign - --timestamp=none Madeira.app
           which xcodegen || brew install xcodegen
           xcodegen

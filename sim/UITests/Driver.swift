@@ -50,34 +50,48 @@ class GuideCase: XCTestCase {
     }
 
     /// The on-screen element whose label is, or else starts with, the text. Buttons, rows and switches come before plain text.
-    func find(_ label: String, exact: Bool = false) -> Node? {
+    /// row: only things that can be tapped (a Settings row, not a status line of the same name).
+    /// under: the first match below that text.
+    func find(_ label: String, exact: Bool = false, row: Bool = false, under: String? = nil) -> Node? {
         let want = label.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
-        let hits = nodes().filter {
+        let all = nodes()
+        let floor = under.map { u in all.first { $0.label.hasPrefix(u) }?.frame.maxY ?? .infinity } ?? 0
+        let hits = all.filter {
             let l = $0.label.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
             return (exact ? l == want : l.hasPrefix(want)) && $0.frame.width > 1 && screen.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY))
-                && $0.type != .application && $0.type != .window
+                && $0.type != .application && $0.type != .window && $0.frame.minY >= floor
+                && (!row || [.button, .cell, .switch].contains($0.type))
         }
-        func pick(_ list: [Node]) -> Node? { list.first { [.button, .cell, .switch, .tab].contains($0.type) } ?? list.first }
+        // The held cover's menu lies over the page, which has a Game Page button too: the menu comes last.
+        func pick(_ list: [Node]) -> Node? { (label == "Game Page" ? list.reversed() : list).first { [.button, .cell, .switch, .tab].contains($0.type) } ?? list.first }
         return pick(hits.filter { $0.label.count == label.count }) ?? pick(hits)
     }
 
+    /// Where the finger goes: a switch's row only reacts on the switch itself, at its right end.
+    func target(_ n: Node) -> CGRect {
+        guard n.type == .switch, n.frame.width > 150 else { return n.frame }
+        return CGRect(x: n.frame.maxX - 77, y: n.frame.midY - 14, width: 63, height: 28)
+    }
+
     func press(_ n: Node, hold: Double = 0) {
-        let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: n.frame.midX, dy: n.frame.midY))
+        let r = target(n)
+        let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.midX, dy: r.midY))
         if hold > 0 { c.press(forDuration: hold) } else { c.tap() }
     }
 
     /// Scrolls slowly until the text is clear of the floating bars.
-    func reveal(_ label: String, exact: Bool = false, tries: Int = 14) -> Node? {
+    func reveal(_ label: String, exact: Bool = false, row: Bool = false, under: String? = nil, tries: Int = 14) -> Node? {
+        let isTab = ["Library", "Store", "Downloads", "Settings", "Search", "Add a Game"].contains(label)
         for _ in 0..<tries {
-            if let e = find(label, exact: exact) {
+            if let e = find(label, exact: exact, row: row, under: under) {
                 if e.frame.midY > 120, e.frame.midY < screen.height - 130 { return e }
-                if e.frame.midY >= screen.height - 90 { return e }      // the tab bar itself
+                if isTab { return e }      // the bars themselves, not a row behind them
             }
             let before = nodes().map(\.frame.minY)
             drag(up: true)
             if nodes().map(\.frame.minY) == before { break }           // the end of the list
         }
-        return find(label, exact: exact)
+        return find(label, exact: exact, row: row, under: under)
     }
 
     func drag(up: Bool, by d: CGFloat = 0.32) {
@@ -87,11 +101,11 @@ class GuideCase: XCTestCase {
     }
 
     @discardableResult
-    func tap(_ label: String, exact: Bool = false, hold: Double = 0, then wait: Double = 1.6) -> Bool {
-        guard let e = reveal(label, exact: exact) else {
+    func tap(_ label: String, exact: Bool = false, row: Bool = false, under: String? = nil, hold: Double = 0, then wait: Double = 1.6) -> Bool {
+        guard let e = reveal(label, exact: exact, row: row, under: under) else {
             log("MISSING \(label)"); shot("missing-\(label)"); XCTFail("no \(label)"); return false
         }
-        let f = e.frame
+        let f = target(e)
         pause(0.9)                                       // time to read the screen before the tap
         log("TAP \(f.minX) \(f.minY) \(f.width) \(f.height) \(hold) \(label)")
         press(e, hold: hold)
@@ -109,7 +123,7 @@ class GuideCase: XCTestCase {
         pause(3)
         quietStart()
         for label in path {
-            guard let e = reveal(label) else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
+            guard let e = reveal(label, row: label != "Library") else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
         }
         pause(0.4)

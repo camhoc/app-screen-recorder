@@ -46,5 +46,6 @@ for i, (title, app, folder, programs, bits, from_steam) in enumerate(GAMES):
     entries.append(e)
 (drive / steam / "libraryfolders.vdf").write_text(
     '"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"C:\\\\Program Files (x86)\\\\Steam"\n\t}\n}\n')
+(drive / steam).parent.joinpath("steamclient64.dll").write_bytes(b"MZ")
 (docs / "madeira-library.json").write_text(json.dumps({"version": 1, "entries": entries}, indent=1))
 print(f"seeded {len(entries)} games")

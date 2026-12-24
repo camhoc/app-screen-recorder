@@ -29,7 +29,7 @@ final class Guides: GuideCase {
     func testGuide03() {
         fresh()
         step(1, "Touch and hold the cover, then tap Game Page")
-        tap(game, hold: 1.2)
+        tap(game, hold: 1.2); shot("g03-0")
         tap("Game Page"); shot("g03-1")
         fresh(game, "Game Page")
         step(2, "Tap Steam, then Steam starts")
@@ -62,7 +62,9 @@ final class Guides: GuideCase {
         step(1, "Tap Settings, then Runtimes")
         tap("Runtimes"); shot("g06-1")
         step(2, "Tap Download and install")
-        pause(1); tap("Download and install", then: 20); shot("g06-2")
+        pause(1); tap("Download and install", under: "Visual C++ 2015-2022", then: 2); shot("g06-2")
+        for _ in 0..<12 { if find("Install again", under: "Visual C++ 2015-2022") != nil { break }; pause(5) }
+        step(3, "It says Installed"); shot("g06-3"); pause(1.5)
         fresh("Settings", "Runtimes")
         step(4, "Wine Mono, XAudio2 and Gecko")
         pause(1); scroll(5); shot("g06-4")
@@ -81,7 +83,7 @@ final class Guides: GuideCase {
         tap("Crash debug"); shot("g08-4"); pause(1)
         fresh("Settings")
         step(4, "Settings › Logs › Share Logs")
-        tap("Logs"); shot("g08-5"); pause(1)
+        tap("Logs", exact: true, row: true); shot("g08-5"); pause(1)
         if let e = reveal("Share Logs") { log("SEEN \(e.frame)") }
         scroll(2); shot("g08-6")
     }
@@ -91,10 +93,11 @@ final class Guides: GuideCase {
         step(1, "Settings › Stores: pick one to sign in")
         tap("Epic Games"); shot("g11-1"); pause(1)
         fresh("Store")
-        step(3, "Store › Other games › Add a Game File")
-        tap("Other games"); shot("g11-2")
-        tap("Add a Game File"); shot("g11-3"); pause(1)
-        scroll(1); shot("g11-4")
+        step(3, "Store › Other")
+        tap("Other", row: true); shot("g11-2"); pause(1)
+        fresh("Library")
+        step(4, "Library: tap +, Add a Game")
+        tap("Add a Game", row: true, then: 3); shot("g11-3"); scroll(1); shot("g11-4")
     }
 
     func testGuide12() {
@@ -109,11 +112,14 @@ final class Guides: GuideCase {
     func testGuide13() {
         fresh("Settings")
         step(1, "Settings › Storage")
-        tap("Storage", exact: true); shot("g13-1"); scroll(2)
+        tap("Storage", exact: true, row: true); shot("g13-1"); scroll(2)
         fresh("Settings")
         step(2, "External drives › Add drive or folder")
         tap("External drives"); shot("g13-2")
-        tap("Add drive or folder"); shot("g13-3"); pause(1)
+        tap("Add drive or folder", then: 5); shot("g13-3"); pause(1)
+        fresh(game, "Game Page", "Steam")
+        step(4, "Steam page › Install Location")
+        pause(1); _ = reveal("Install Location"); shot("g13-4"); pause(1.5)
     }
 
     func testGuide14() {
@@ -137,6 +143,6 @@ final class Guides: GuideCase {
     func testGuide16() {
         fresh("Settings")
         step(3, "Settings › JIT")
-        tap("JIT", exact: true); shot("g16-1"); scroll(3); shot("g16-2")
+        tap("JIT", exact: true, row: true); shot("g16-1"); scroll(3); shot("g16-2")
     }
 }
