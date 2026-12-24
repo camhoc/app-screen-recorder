@@ -13,7 +13,7 @@ permissions: {contents: write}
 jobs:
   sim:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 55
     env:
       TESTS: ${{ inputs.tests }}
       DEVICE: ${{ inputs.device }}
@@ -37,10 +37,11 @@ jobs:
           xcrun simctl ui $UDID appearance dark
           xcrun simctl status_bar $UDID override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName ''
           xcrun simctl install $UDID Madeira.app
+          python3 sim/seed.py "$(xcrun simctl get_app_container $UDID com.willfaust.madeora.uisim data)"
       - name: Build the UI tests
         run: xcodebuild build-for-testing -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd > build.log 2>&1
       - name: Run and record
-        timeout-minutes: 14
+        timeout-minutes: 38
         run: |
           mkdir -p out
           for t in $TESTS; do

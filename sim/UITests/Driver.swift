@@ -49,7 +49,7 @@ class GuideCase: XCTestCase {
         t.name = name + "-list"; t.lifetime = .keepAlways; add(t)
     }
 
-    /// The on-screen element whose label is, or starts with, the text. Buttons, rows and switches come before plain text.
+    /// The on-screen element whose label is, or else starts with, the text. Buttons, rows and switches come before plain text.
     func find(_ label: String, exact: Bool = false) -> Node? {
         let want = label.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
         let hits = nodes().filter {
@@ -57,7 +57,8 @@ class GuideCase: XCTestCase {
             return (exact ? l == want : l.hasPrefix(want)) && $0.frame.width > 1 && screen.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY))
                 && $0.type != .application && $0.type != .window
         }
-        return hits.first { [.button, .cell, .switch, .tab].contains($0.type) } ?? hits.first
+        func pick(_ list: [Node]) -> Node? { list.first { [.button, .cell, .switch, .tab].contains($0.type) } ?? list.first }
+        return pick(hits.filter { $0.label.count == label.count }) ?? pick(hits)
     }
 
     func press(_ n: Node, hold: Double = 0) {
@@ -98,6 +99,23 @@ class GuideCase: XCTestCase {
         pause(wait)
         return true
     }
+
+    /// Starts the next clip from a freshly opened app, walking quietly (no ring, not in a clip) to where it begins.
+    /// A tap that failed in one step can't spoil the next one.
+    func fresh(_ path: String...) {
+        log("CUT")
+        app.terminate(); app.launch()
+        _ = app.wait(for: .runningForeground, timeout: 30)
+        pause(3)
+        for label in path {
+            guard let e = reveal(label) else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
+            press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
+        }
+        pause(0.4)
+    }
+
+    /// Shows the rest of a page: slow drags to its end (at most n).
+    func scroll(_ n: Int) { for _ in 0..<n { drag(up: true); pause(0.7) } }
 
     /// The round back button at the top left.
     func back() {

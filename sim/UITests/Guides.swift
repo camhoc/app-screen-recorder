@@ -1,30 +1,132 @@
 import XCTest
 
-/// One test per guide. Each step() starts a new clip.
+/// One test per guide. Each step() starts a new clip; fresh() ends the one before it.
 final class Guides: GuideCase {
     override func tearDown() { log("END"); super.tearDown() }
 
+    private let game = "Fallout: New Vegas"
+
+    func testGuide02() {
+        fresh("Settings")
+        step(1, "Settings › Steam and Dock › Sign in to Steam")
+        tap("Steam and Dock"); shot("g02-1")
+        tap("Sign in to Steam"); shot("g02-2")
+        step(2, "Pick Password or QR code")
+        pause(1.2); tap("QR code"); shot("g02-3")
+        tap("Password"); shot("g02-4"); pause(1)
+    }
+
     func testGuide03() {
-        quietStart()
-        step(1, "Touch and hold the game, then tap Game Page")
-        pause(1)
-        tap("Fallout: New Vegas", hold: 1.2)
-        tap("Game Page")
-        shot("g03-1")
+        fresh()
+        step(1, "Touch and hold the cover, then tap Game Page")
+        tap(game, hold: 1.2)
+        tap("Game Page"); shot("g03-1")
+        fresh(game, "Game Page")
         step(2, "Tap Steam, then Steam starts")
-        tap("Steam")
-        shot("g03-2")
-        tap("Steam starts")
-        shot("g03-3")
-        back()
+        tap("Steam"); shot("g03-2")
+        tap("Steam starts"); shot("g03-3")
+        tap("FalloutNV.exe"); shot("g03-4"); pause(1)
+        fresh(game, "Game Page")
         step(3, "Tap Advanced, then Launch")
-        tap("Advanced")
-        tap("Launch")
-        shot("g03-4")
-        back()
-        step(4, "Tap This game's config")
-        tap("This game's config")
-        shot("g03-5")
-        pause(1.5)
+        tap("Advanced"); shot("g03-5")
+        tap("Launch"); shot("g03-6"); pause(1)
+        fresh(game, "Game Page", "Advanced")
+        step(4, "Tap This game’s config")
+        tap("This game's config"); shot("g03-7"); pause(1.5)
+    }
+
+    func testGuide04() {
+        fresh("Settings")
+        step(1, "Settings, top to bottom")
+        pause(1); scroll(7); shot("g04-end")
+    }
+
+    func testGuide05() {
+        fresh(game, "Game Page")
+        step(1, "The game page, top to bottom")
+        pause(1); scroll(4); shot("g05-end")
+    }
+
+    func testGuide06() {
+        fresh("Settings")
+        step(1, "Tap Settings, then Runtimes")
+        tap("Runtimes"); shot("g06-1")
+        step(2, "Tap Download and install")
+        pause(1); tap("Download and install", then: 20); shot("g06-2")
+        fresh("Settings", "Runtimes")
+        step(4, "Wine Mono, XAudio2 and Gecko")
+        pause(1); scroll(5); shot("g06-4")
+    }
+
+    func testGuide08() {
+        fresh("Settings")
+        step(1, "Settings › Advanced › Extended logging")
+        tap("Advanced"); shot("g08-1")
+        tap("Extended logging"); shot("g08-2"); pause(1)
+        fresh(game, "Game Page")
+        step(2, "Advanced › Live logs")
+        tap("Advanced"); tap("Live logs"); shot("g08-3"); pause(1)
+        fresh(game, "Game Page", "Advanced")
+        step(3, "Turn on Crash debug")
+        tap("Crash debug"); shot("g08-4"); pause(1)
+        fresh("Settings")
+        step(4, "Settings › Logs › Share Logs")
+        tap("Logs"); shot("g08-5"); pause(1)
+        if let e = reveal("Share Logs") { log("SEEN \(e.frame)") }
+        scroll(2); shot("g08-6")
+    }
+
+    func testGuide11() {
+        fresh("Settings")
+        step(1, "Settings › Stores: pick one to sign in")
+        tap("Epic Games"); shot("g11-1"); pause(1)
+        fresh("Store")
+        step(3, "Store › Other games › Add a Game File")
+        tap("Other games"); shot("g11-2")
+        tap("Add a Game File"); shot("g11-3"); pause(1)
+        scroll(1); shot("g11-4")
+    }
+
+    func testGuide12() {
+        fresh(game, "Game Page")
+        step(2, "Game page › Controls")
+        tap("Controls"); shot("g12-1"); scroll(2); shot("g12-2")
+        fresh("Settings")
+        step(4, "Settings › Pointer and touch")
+        tap("Pointer and touch"); shot("g12-3"); scroll(2); shot("g12-4")
+    }
+
+    func testGuide13() {
+        fresh("Settings")
+        step(1, "Settings › Storage")
+        tap("Storage", exact: true); shot("g13-1"); scroll(2)
+        fresh("Settings")
+        step(2, "External drives › Add drive or folder")
+        tap("External drives"); shot("g13-2")
+        tap("Add drive or folder"); shot("g13-3"); pause(1)
+    }
+
+    func testGuide14() {
+        fresh("Settings")
+        step(1, "Settings, at the bottom: Version and Updates")
+        pause(1); _ = reveal("Version", tries: 12); scroll(2); shot("g14-1"); pause(1)
+    }
+
+    func testGuide15() {
+        fresh(game, "Game Page")
+        step(1, "Advanced › Reset to Recommended")
+        tap("Advanced"); tap("Reset to Recommended"); shot("g15-1"); pause(1)
+        fresh("Settings")
+        step(2, "Advanced › Reset All Games to Recommended")
+        tap("Advanced"); tap("Reset All Games"); shot("g15-2"); pause(1)
+        fresh("Settings", "Advanced")
+        step(3, "Tap Verify All Game Files")
+        tap("Verify All Game Files"); shot("g15-3"); pause(1)
+    }
+
+    func testGuide16() {
+        fresh("Settings")
+        step(3, "Settings › JIT")
+        tap("JIT", exact: true); shot("g16-1"); scroll(3); shot("g16-2")
     }
 }
