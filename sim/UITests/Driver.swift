@@ -1,5 +1,11 @@
 import XCTest
 
+// notify.h has no Swift module.
+@_silgen_name("notify_post") private func notify_post(_ name: UnsafePointer<CChar>) -> UInt32
+@_silgen_name("notify_register_check") private func notify_register_check(_ name: UnsafePointer<CChar>, _ token: UnsafeMutablePointer<Int32>) -> UInt32
+@_silgen_name("notify_set_state") private func notify_set_state(_ token: Int32, _ state: UInt64) -> UInt32
+@_silgen_name("notify_get_state") private func notify_get_state(_ token: Int32, _ state: UnsafeMutablePointer<UInt64>) -> UInt32
+
 /// Drives the no-games Madeira app and logs every tap (time, place, size), so the videos can show a tap
 /// ring at the right moment: the simulator's own recording doesn't show touches.
 class GuideCase: XCTestCase {
@@ -34,7 +40,7 @@ class GuideCase: XCTestCase {
         let name = "com.apple.UIKit.SimulatorSlowMotionAnimationState"
         var token: Int32 = 0, state: UInt64 = 9
         let a = notify_register_check(name, &token), b = notify_set_state(token, on ? 1 : 0), c = notify_post(name)
-        notify_get_state(token, &state)
+        _ = notify_get_state(token, &state)
         isSlow = on
         log("SLOW \(on) \(a) \(b) \(c) state \(state)")
     }
