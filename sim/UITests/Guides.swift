@@ -2,7 +2,7 @@ import XCTest
 
 /// One test per guide. Each step() starts a new clip; fresh() ends the one before it.
 final class Guides: GuideCase {
-    override func tearDown() { log("END"); super.tearDown() }
+    override func tearDown() { log("END"); slow(false); super.tearDown() }
 
     private let game = "Fallout: New Vegas"
 

@@ -24,7 +24,20 @@ class GuideCase: XCTestCase {
     func pause(_ s: Double) { Thread.sleep(forTimeInterval: s) }
 
     /// Starts a guide step; the video is cut here.
-    func step(_ n: Int, _ title: String) { log("STEP \(n) \(title)") }
+    func step(_ n: Int, _ title: String) { slow(true); log("STEP \(n) \(title)") }
+
+    private(set) var isSlow = false
+
+    /// The simulator's own Slow Animations switch: everything moves ten times slower. These Macs draw few frames a
+    /// second, so the motion is recorded slowly and sped up afterwards (kit/smooth.py).
+    func slow(_ on: Bool) {
+        let name = "com.apple.UIKit.SimulatorSlowMotionAnimationState"
+        var token: Int32 = 0, state: UInt64 = 9
+        let a = notify_register_check(name, &token), b = notify_set_state(token, on ? 1 : 0), c = notify_post(name)
+        notify_get_state(token, &state)
+        isSlow = on
+        log("SLOW \(on) \(a) \(b) \(c) state \(state)")
+    }
 
     struct Node { let label: String, frame: CGRect, type: XCUIElement.ElementType, on: Bool }
 
@@ -94,7 +107,16 @@ class GuideCase: XCTestCase {
         return find(label, exact: exact, row: row, under: under)
     }
 
-    func drag(up: Bool, by d: CGFloat = 0.32) {
+    func drag(up: Bool, by part: CGFloat = 0.32) {
+        if isSlow {
+            let d = max(part, 0.3), a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.82 : 0.82 - d))
+            let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.82 - d : 0.82))
+            log("DRAG \(d)")
+            a.press(forDuration: 0.05, thenDragTo: b, withVelocity: XCUIGestureVelocity(rawValue: 50), thenHoldForDuration: 0.4)
+            log("DRAGGED")
+            return
+        }
+        let d = part
         let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.34))
         let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 - d : 0.34 + d))
         a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.15)
@@ -110,14 +132,14 @@ class GuideCase: XCTestCase {
         log("TAP \(f.minX) \(f.minY) \(f.width) \(f.height) \(hold) \(label)")
         press(e, hold: hold)
         log("TAPPED \(label)")
-        pause(wait)
+        pause(isSlow ? wait + 7 : wait)
         return true
     }
 
     /// Starts the next clip from a freshly opened app, walking quietly (no ring, not in a clip) to where it begins.
     /// A tap that failed in one step can't spoil the next one.
     func fresh(_ path: String...) {
-        log("CUT")
+        log("CUT"); slow(false)
         app.terminate(); app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
         pause(3)
@@ -130,7 +152,12 @@ class GuideCase: XCTestCase {
     }
 
     /// Shows the rest of a page: slow drags to its end (at most n).
-    func scroll(_ n: Int) { for _ in 0..<n { drag(up: true); pause(0.7) } }
+    func scroll(_ n: Int) {
+        guard isSlow else { for _ in 0..<n { drag(up: true); pause(0.7) }; return }
+        var left = CGFloat(n) * 0.32
+        while left > 0.05 { drag(up: true, by: min(left, 0.66)); left -= 0.66; pause(0.3) }
+        pause(2)
+    }
 
     /// The round back button at the top left.
     func back() {
