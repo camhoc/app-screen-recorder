@@ -23,6 +23,16 @@ final class NewLook: GuideCase {
         log("CUT"); shot("library-end")
     }
 
+    /// The same scroll far too slowly: the Macs here draw few frames a second, so the video is sped up afterwards.
+    func testScroll() {
+        ready()
+        glide(speed: 700); glide(speed: 700); pause(6)
+        app.terminate(); app.launch(); pause(8); quietStart(); pause(3)
+        step(1, "Library, very slow scroll"); pause(1)
+        glide(from: 0.85, to: 0.1, speed: 30); pause(1)
+        log("CUT"); shot("library-end")
+    }
+
     /// From the Library into a game's page.
     func testGamePage() {
         ready()
@@ -55,7 +65,7 @@ final class NewLook: GuideCase {
         ready()
         guard let t = find("Store", exact: true) else { return XCTFail("no Store") }
         press(t); pause(5)
-        if let on = find("Show installed") { press(on); pause(8) }
+        if find("Open", exact: true) == nil, let on = find("Show installed") { press(on); pause(8) }
         shot("store-quiet")
     }
 

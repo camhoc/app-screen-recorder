@@ -63,7 +63,7 @@ jobs:
             kill -INT $REC; wait $REC || true
             case $n in
               testCrawl|testPages|testSideways|testStore) rm out/$n.mov ;;
-              testLibrary|testGamePage) ;;                     # kept at full size
+              testLibrary|testGamePage|testScroll) ;;                     # kept at full size
               *) avconvert -s out/$n.mov -o out/$n.small.mov -p Preset1280x720 --replace && rm out/$n.mov ;;
             esac
             grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
