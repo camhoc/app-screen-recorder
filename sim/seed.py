@@ -28,6 +28,10 @@ GAMES = [
     ("Slay the Spire", 646570, "SlayTheSpire", ["SlayTheSpire.exe"], 64, False),
     ("Portal 2", 620, "Portal 2", ["portal2.exe"], 32, True),
     ("Vampire Survivors", 1794680, "Vampire Survivors", ["VampireSurvivors.exe"], 64, True),
+    ("Cuphead", 268910, "Cuphead", ["Cuphead.exe"], 64, True),
+    ("Subnautica", 264710, "Subnautica", ["Subnautica.exe"], 64, True),
+    ("RimWorld", 294100, "RimWorld", ["RimWorldWin64.exe"], 64, True),
+    ("Dead Cells", 588650, "Dead Cells", ["deadcells.exe"], 64, True),
 ]
 entries = []
 for i, (title, app, folder, programs, bits, from_steam) in enumerate(GAMES):

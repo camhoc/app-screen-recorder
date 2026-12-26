@@ -40,12 +40,23 @@ final class NewLook: GuideCase {
         for name in ["Store", "Settings", "Search"] {
             guard let t = find(name, exact: true, row: true) ?? find(name, exact: true) else { shot("missing-" + name); continue }
             press(t); pause(name == "Store" ? 14 : 4); shot("page-" + name.lowercased())
+            if name == "Store", let on = find("Show installed") { press(on); pause(8); shot("page-store-installed") }
         }
         let field = app.searchFields.firstMatch
         if field.waitForExistence(timeout: 4) {
             field.tap(); pause(1); field.typeText("Portal"); pause(9); shot("search-typed")
             if app.keyboards.count > 0 { app.typeText("\n"); pause(5); shot("search-done") }
         }
+    }
+
+    /// The Store without the "sign in" line (nobody is signed in here).
+    func testStore() {
+        app.terminate(); app.launchEnvironment["MADEIRA_STORES_DESKTOP_BUTTON"] = "0"; app.launch(); pause(4)
+        ready()
+        guard let t = find("Store", exact: true) else { return XCTFail("no Store") }
+        press(t); pause(5)
+        if let on = find("Show installed") { press(on); pause(8) }
+        shot("store-quiet")
     }
 
     func testSideways() {

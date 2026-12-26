@@ -62,7 +62,7 @@ jobs:
             xcodebuild test-without-building -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd -only-testing:MadeiraUITests/$t -resultBundlePath $n.xcresult > $n.log 2>&1 || echo "$t failed" >> out/failed.txt
             kill -INT $REC; wait $REC || true
             case $n in
-              testCrawl|testPages|testSideways) rm out/$n.mov ;;
+              testCrawl|testPages|testSideways|testStore) rm out/$n.mov ;;
               testLibrary|testGamePage) ;;                     # kept at full size
               *) avconvert -s out/$n.mov -o out/$n.small.mov -p Preset1280x720 --replace && rm out/$n.mov ;;
             esac
