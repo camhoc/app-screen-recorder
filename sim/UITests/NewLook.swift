@@ -1,0 +1,61 @@
+import XCTest
+
+/// The new Library look, for the front page's pictures and video. No rings: these are plain screens.
+final class NewLook: GuideCase {
+    /// Artwork is loaded from the internet the first time: open every page once before the take.
+    private func ready() { quietStart(); pause(12) }
+
+    /// One finger moving up steadily, so the page follows it without a flick.
+    private func glide(from a: CGFloat = 0.8, to b: CGFloat = 0.2, speed: CGFloat = 170) {
+        let s = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: a))
+        let e = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: b))
+        s.press(forDuration: 0.05, thenDragTo: e, withVelocity: XCUIGestureVelocity(rawValue: speed), thenHoldForDuration: 0.3)
+    }
+
+    /// Library: the top, then slowly down.
+    func testLibrary() {
+        ready()
+        glide(speed: 700); glide(speed: 700); shot("library-down"); pause(6)      // loads the lower rows' covers
+        app.terminate(); app.launch(); pause(8); quietStart(); pause(3)
+        shot("library-top")
+        step(1, "Library, slow scroll"); pause(1.5)
+        glide(); glide(); pause(1)
+        log("CUT"); shot("library-end")
+    }
+
+    /// From the Library into a game's page.
+    func testGamePage() {
+        ready()
+        guard let g = find("Game Page", row: true) else { shot("missing"); return XCTFail("no Game Page") }
+        press(g); pause(9); shot("warm")                                           // loads the page's art and text
+        app.terminate(); app.launch(); pause(8); quietStart(); pause(3)
+        step(1, "Open a game's page")
+        tap("Game Page", row: true, then: 3.5)
+        log("CUT"); shot("game-page")
+        glide(speed: 300); pause(1.5); shot("game-page-down")
+    }
+
+    func testPages() {
+        ready()
+        for name in ["Store", "Settings", "Search"] {
+            guard let t = find(name, exact: true, row: true) ?? find(name, exact: true) else { shot("missing-" + name); continue }
+            press(t); pause(name == "Store" ? 14 : 4); shot("page-" + name.lowercased())
+        }
+        let field = app.searchFields.firstMatch
+        if field.waitForExistence(timeout: 4) {
+            field.tap(); pause(1); field.typeText("Portal"); pause(9); shot("search-typed")
+            if app.keyboards.count > 0 { app.typeText("\n"); pause(5); shot("search-done") }
+        }
+    }
+
+    func testSideways() {
+        ready()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(6); shot("library-sideways")
+        if let b = nodes().first(where: { $0.label == "Hide the sidebar" }) {
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: b.frame.midX, dy: b.frame.midY)).tap()
+            pause(2); shot("library-sideways-wide")
+        }
+        XCUIDevice.shared.orientation = .portrait; pause(2)
+    }
+}

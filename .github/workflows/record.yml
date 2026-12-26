@@ -31,7 +31,7 @@ jobs:
           export PATH="$(brew --prefix openssl@3)/bin:$PATH"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APP_PASS -in app.tgz.enc | tar xz
           # The version players see, and a placeholder where the game engine's Steam helper would be (nothing runs).
-          plutil -replace MadeiraBuild -string "Madeira 0.3.6" Madeira.app/Info.plist
+          plutil -replace MadeiraBuild -string "Madeira 0.3.13" Madeira.app/Info.plist
           mkdir -p Madeira.app/arm64ec-windows; printf MZ > Madeira.app/arm64ec-windows/dockhost.exe
           codesign --force --sign - --timestamp=none Madeira.app
           which xcodegen || brew install xcodegen
@@ -62,7 +62,8 @@ jobs:
             xcodebuild test-without-building -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd -only-testing:MadeiraUITests/$t -resultBundlePath $n.xcresult > $n.log 2>&1 || echo "$t failed" >> out/failed.txt
             kill -INT $REC; wait $REC || true
             case $n in
-              testCrawl) rm out/$n.mov ;;
+              testCrawl|testPages|testSideways) rm out/$n.mov ;;
+              testLibrary|testGamePage) ;;                     # kept at full size
               *) avconvert -s out/$n.mov -o out/$n.small.mov -p Preset1280x720 --replace && rm out/$n.mov ;;
             esac
             grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
