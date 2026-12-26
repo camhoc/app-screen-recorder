@@ -79,8 +79,8 @@ final class Guides: GuideCase {
 
     func testGuide09() {
         fresh("Library")
-        step(1, "Library: tap the JIT button")
-        tap("JIT and Memory+", row: true, then: 2.5); shot("g09-1"); pause(1)
+        step(1, "Tap Settings: JIT is at the top")
+        tap("Settings", row: true, then: 2.5); shot("g09-1"); pause(1.5)
         fresh("Settings", "JIT")
         step(3, "Settings › JIT › JIT method")
         tap("JIT method", then: 2); shot("g09-2"); pause(1)
