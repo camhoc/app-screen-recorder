@@ -103,11 +103,32 @@ final class Guides: GuideCase {
         tap("Advanced"); tap("Live logs"); shot("g08-3"); pause(1)
         fresh(game, "Game Page", "Advanced")
         step(3, "Turn on Crash debug")
-        pause(3); tap("Crash debug"); shot("g08-4"); pause(1)
+        tap("Crash debug"); shot("g08-4"); pause(1)
         fresh("Settings")
         step(4, "Settings › Logs › Share Logs")
         tap("Logs", exact: true, row: true); shot("g08-5"); pause(1)
         tap("Share Logs", then: 6); shot("g08-6"); pause(1)
+    }
+
+    /// Guide 8's third step by itself: on the iPad the first tap on this switch did nothing, so other touches are tried until it is on.
+    func testGuide08c() {
+        func on() -> Bool { (app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Crash debug'")).firstMatch.value as? String) == "1" }
+        for (i, how) in ["tap", "hold", "slide", "row"].enumerated() {
+            fresh(game, "Game Page", "Advanced"); pause(2)
+            step(3 + i * 10, "Turn on Crash debug: \(how)")
+            guard let e = find("Crash debug", row: true) else { log("MISSING Crash debug"); continue }
+            let f = target(e), o = app.coordinate(withNormalizedOffset: .zero)
+            let c = o.withOffset(CGVector(dx: f.midX, dy: f.midY)); pause(0.9)
+            log("TAP \(f.minX) \(f.minY) \(f.width) \(f.height) 0.0 Crash debug")
+            switch how {
+            case "tap": c.tap()
+            case "hold": c.press(forDuration: 0.15)
+            case "slide": o.withOffset(CGVector(dx: f.minX + 16, dy: f.midY)).press(forDuration: 0.1, thenDragTo: o.withOffset(CGVector(dx: f.maxX - 8, dy: f.midY)))
+            default: app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Crash debug'")).firstMatch.switches.firstMatch.tap()
+            }
+            log("TAPPED Crash debug"); pause(8); let done = on(); log("SWITCH \(how) \(done)"); shot("g08c-\(i)"); pause(1)
+            if done { break }
+        }
     }
 
     /// Nothing can start here (the engine is left out): this shows what the starting screen does by itself.
