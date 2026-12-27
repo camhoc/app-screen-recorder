@@ -256,8 +256,8 @@ final class Guides: GuideCase {
     }
 
     func testGuide15demo() {
-        fresh("Settings", "Advanced", demo: "verify")
+        fresh("Settings", demo: "verify")
         step(4, "Verify All runs")
-        tap("All games", then: 3); shot("g15d-1"); pause(28); shot("g15d-2"); pause(28); shot("g15d-3")
+        tap("Advanced", then: 3); shot("g15d-1"); pause(28); shot("g15d-2"); pause(28); shot("g15d-3")
     }
 }
