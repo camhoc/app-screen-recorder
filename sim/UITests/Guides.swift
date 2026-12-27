@@ -243,7 +243,7 @@ final class Guides: GuideCase {
         step(3, "The round button opens the menu")
         pause(6); shot("g12d-1")
         tap(at: CGPoint(x: app.frame.width * 0.92, y: app.frame.height * 0.12), "Game menu", then: 4)
-        shot("g12d-2"); if find("Touch controls") != nil { tap("Touch controls", then: 4) }; shot("g12d-3"); pause(2)
+        shot("g12d-2"); if find("Touch controls") != nil { tap("Touch controls", then: 3) }; shot("g12d-3"); if find("Done") != nil { tap("Done", then: 4) }; shot("g12d-4"); pause(2)
     }
 
     func testGuide13demo() {
