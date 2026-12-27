@@ -43,7 +43,7 @@ jobs:
       - name: Boot simulator and install
         run: |
           xcrun simctl list devices available > devices.txt
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith(os.environ['DEVICE'])][-1])")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];n=os.environ['DEVICE'];a=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v];print(([x['udid'] for x in a if x['name']==n] or [x['udid'] for x in a if x['name'].startswith(n)])[-1])")
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID
           xcrun simctl ui $UDID appearance dark
