@@ -15,6 +15,7 @@ class GuideCase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = true
+        if ProcessInfo.processInfo.environment["GUIDE_SIDEWAYS"] == "1" { XCUIDevice.shared.orientation = .landscapeLeft }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
         screen = app.frame

@@ -12,6 +12,9 @@ on:
       runner:
         description: 'Mac image (macos-15 when no macos-26 machine is free)'
         default: 'macos-26'
+      sideways:
+        description: '1 = hold the device sideways (iPad guides)'
+        default: '0'
 permissions: {contents: write}
 jobs:
   sim:
@@ -20,6 +23,7 @@ jobs:
     env:
       TESTS: ${{ inputs.tests }}
       DEVICE: ${{ inputs.device }}
+      TEST_RUNNER_GUIDE_SIDEWAYS: ${{ inputs.sideways }}
     steps:
       - uses: actions/checkout@v4
       - name: Newest Xcode 26 on this image
@@ -39,7 +43,7 @@ jobs:
       - name: Boot simulator and install
         run: |
           xcrun simctl list devices available > devices.txt
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name']==os.environ['DEVICE']][-1])")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith(os.environ['DEVICE'])][-1])")
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID
           xcrun simctl ui $UDID appearance dark
@@ -63,8 +67,7 @@ jobs:
             kill -INT $REC; wait $REC || true
             case $n in
               testCrawl|testPages|testSideways|testStore) rm out/$n.mov ;;
-              testLibrary|testGamePage|testScroll) ;;                     # kept at full size
-              *) avconvert -s out/$n.mov -o out/$n.small.mov -p Preset1280x720 --replace && rm out/$n.mov ;;
+              *) ;;                                                     # kept at full size
             esac
             grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
             tail -40 $n.log > out/$n.tail.txt
