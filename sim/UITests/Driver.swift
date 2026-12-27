@@ -145,9 +145,9 @@ class GuideCase: XCTestCase {
 
     /// Starts the next clip from a freshly opened app, walking quietly (no ring, not in a clip) to where it begins.
     /// A tap that failed in one step can't spoil the next one.
-    func fresh(_ path: String...) {
+    func fresh(_ path: String..., demo: String = "") {
         log("CUT"); slow(false)
-        app.terminate(); app.launch()
+        app.terminate(); app.launchEnvironment["GUIDE_DEMO"] = demo; app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
         pause(3)
         quietStart()
@@ -156,6 +156,14 @@ class GuideCase: XCTestCase {
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
         }
         pause(0.4)
+    }
+
+    /// Waits until the text shows (a start screen's next line can take half a minute).
+    @discardableResult
+    func wait(_ label: String, _ seconds: Double = 60) -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end { if find(label) != nil { return true }; pause(1) }
+        log("NEVER \(label)"); shot("never-\(label)"); return false
     }
 
     /// Shows the rest of a page: slow drags to its end (at most n).

@@ -193,4 +193,67 @@ final class Guides: GuideCase {
         step(3, "Settings › JIT")
         tap("JIT", exact: true, row: true); shot("g16-1"); scroll(3); shot("g16-2")
     }
+
+    // MARK: The app's own screens with example data (GUIDE_DEMO). Nothing is sent and no game runs.
+
+    func testGuide02demo() {
+        fresh("Settings", "Steam and Dock", demo: "steam-code")
+        step(3, "Steam Guard: type the code")
+        tap("Sign in to Steam", then: 3); shot("g02d-1"); pause(6); shot("g02d-2")
+        fresh("Settings", demo: "signed-in")
+        step(4, "Signed in: Madeira Dock")
+        tap("Steam and Dock", then: 3); shot("g02d-3")
+        tap("Madeira Dock", row: true, then: 3); shot("g02d-4"); pause(1)
+    }
+
+    func testGuide07demo() {
+        fresh("Library", demo: "stopped")
+        step(1, "The game stopped: tap Get Help")
+        wait("Get Help"); shot("g07d-1"); tap("Get Help", exact: true, row: true, then: 3); shot("g07d-2")
+        step(2, "Send Report (blocked in the example copy)")
+        pause(1); tap("Send Report", then: 4); shot("g07d-3"); wait("Apply", 60); pause(3)
+        step(3, "Read the answer and apply")
+        shot("g07d-4"); if find("Apply") != nil { tap("Apply", then: 4) }; shot("g07d-5"); pause(2)
+    }
+
+    func testGuide09demo() {
+        fresh("Library", demo: "jit-play")
+        step(4, "Play turns JIT on by itself")
+        tap("Play", exact: true, row: true, then: 6); shot("g09d-1"); pause(20); shot("g09d-2"); pause(8); shot("g09d-3")
+    }
+
+    func testGuide10demo() {
+        for (n, demo, marks) in [(1, "start-normal", ["Loading Steam", "Signing in", "Signed in", "The game is starting"]),
+                                 (2, "start-offline", ["No connection", "Offline", "The game is starting"]),
+                                 (3, "start-busy", ["Steam says", "The game is starting"]),
+                                 (4, "start-memory", ["Not enough memory"])] {
+            fresh("Library", demo: demo)
+            step(n, demo)
+            for m in marks { wait(m, 60); pause(3); shot("g10d-\(n)-\(m)") }
+            pause(3)
+        }
+    }
+
+    func testGuide12demo() {
+        fresh("Library", demo: "session")
+        step(3, "The round button opens the menu")
+        pause(6); shot("g12d-1")
+        if let e = nodes().first(where: { $0.label.lowercased().contains("session") || $0.label.lowercased().contains("menu") }) { tap(e.label, exact: true, then: 4) }
+        shot("g12d-2"); if find("Touch controls") != nil { tap("Touch controls", then: 4) }; shot("g12d-3"); pause(2)
+    }
+
+    func testGuide13demo() {
+        fresh("Settings", demo: "drive")
+        step(3, "Find games on the drive")
+        tap("External drives", then: 3); shot("g13d-1")
+        tap("Find games", then: 5); shot("g13d-2")
+        for g in ["Celeste", "Terraria"] where find(g) != nil { tap(g, then: 2) }
+        shot("g13d-3"); if find("Add", row: true) != nil { tap("Add", row: true, then: 4) }; shot("g13d-4"); pause(1)
+    }
+
+    func testGuide15demo() {
+        fresh("Settings", "Advanced", demo: "verify")
+        step(4, "Verify All runs")
+        tap("All games", then: 3); shot("g15d-1"); pause(28); shot("g15d-2"); pause(28); shot("g15d-3")
+    }
 }
