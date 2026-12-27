@@ -123,8 +123,17 @@ final class Guides: GuideCase {
         step(3, "Store › Other")
         tap("Other", row: true); shot("g11-2"); pause(1)
         fresh("Library")
-        step(4, "Library: tap +, Add a Game")
-        tap("Add a Game", row: true, then: 3); shot("g11-3"); scroll(1); shot("g11-4")
+        step(4, "Library: tap +, Add a Game, pick its .exe")
+        tap("Add a Game", row: true, then: 3); shot("g11-3")
+        for name in ["Games", "Celeste"] where find(name, row: true) != nil { tap(name, row: true, then: 2) }
+        shot("g11-4"); pause(1)
+        fresh("Library", "Add a Game")
+        step(2, "Import a Folder or ZIP › Choose a Folder or ZIP")
+        tap("Import a Folder or ZIP", then: 2); shot("g11-5")
+        tap("Choose a Folder or ZIP", then: 5); shot("g11-6")
+        for name in ["On My iPhone", "On My iPad", "Downloads"] where find(name) != nil { tap(name, then: 3); shot("g11-\(name)") }
+        if find("My Game") != nil { tap("My Game", then: 3); shot("g11-7"); tap("Open", exact: true, row: true, then: 6); shot("g11-8") }
+        pause(2)
     }
 
     func testGuide12() {
@@ -165,6 +174,18 @@ final class Guides: GuideCase {
         fresh("Settings", "Advanced")
         step(3, "Tap Verify All Game Files")
         tap("Verify All Game Files"); shot("g15-3"); pause(1)
+    }
+
+    /// Memory+ stands at the top of Settings.
+    func testGuide17() {
+        fresh("Library")
+        step(1, "Settings: Memory+ is at the top")
+        tap("Settings", row: true, then: 2.5); shot("g17-1"); pause(1.5)
+    }
+
+    /// The first recording after the simulator starts runs behind: this one is thrown away (iPad runs start with it).
+    func testWarmup() {
+        fresh("Settings"); step(1, "Warm up"); scroll(2); fresh("Library")
     }
 
     func testGuide16() {

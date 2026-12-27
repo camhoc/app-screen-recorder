@@ -35,7 +35,8 @@ jobs:
           export PATH="$(brew --prefix openssl@3)/bin:$PATH"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APP_PASS -in app.tgz.enc | tar xz
           # The version players see, and a placeholder where the game engine's Steam helper would be (nothing runs).
-          plutil -replace MadeiraBuild -string "Madeira 0.3.13" Madeira.app/Info.plist
+          plutil -replace MadeiraBuild -string "Madeira 0.3.23" Madeira.app/Info.plist
+          plutil -replace CFBundleDisplayName -string Madeira Madeira.app/Info.plist
           mkdir -p Madeira.app/arm64ec-windows; printf MZ > Madeira.app/arm64ec-windows/dockhost.exe
           codesign --force --sign - --timestamp=none Madeira.app
           which xcodegen || brew install xcodegen
@@ -51,6 +52,12 @@ jobs:
           xcrun simctl spawn $UDID defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcrun simctl install $UDID Madeira.app
           python3 sim/seed.py "$(xcrun simctl get_app_container $UDID com.willfaust.madeora.uisim data)"
+          # An example game folder in Files, for Add a Game › Import.
+          for g in "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup"/*/; do
+            if plutil -p "$g.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null | grep -q FileProvider.LocalStorage; then
+              mkdir -p "$g/File Provider Storage/Downloads/My Game"; dd if=/dev/zero of="$g/File Provider Storage/Downloads/My Game/MyGame.exe" bs=1m count=2 2>/dev/null; echo "Files seeded: $g"
+            fi
+          done
       - name: Build the UI tests
         run: xcodebuild build-for-testing -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd > build.log 2>&1
       - name: Run and record
@@ -66,7 +73,7 @@ jobs:
             xcodebuild test-without-building -project MadeiraSim.xcodeproj -scheme MadeiraUITests -destination "id=$UDID" -derivedDataPath dd -only-testing:MadeiraUITests/$t -resultBundlePath $n.xcresult > $n.log 2>&1 || echo "$t failed" >> out/failed.txt
             kill -INT $REC; wait $REC || true
             case $n in
-              testCrawl|testPages|testSideways|testStore) rm out/$n.mov ;;
+              testCrawl|testPages|testSideways|testStore|testWarmup) rm out/$n.mov ;;
               *) ;;                                                     # kept at full size
             esac
             grep -E "GUIDE |error:|Test Case" $n.log > out/$n.log || true
