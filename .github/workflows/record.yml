@@ -33,7 +33,7 @@ jobs:
           for i in $(seq 120); do git fetch -q origin $GITHUB_REF_NAME && git cat-file -e FETCH_HEAD:keys/$GITHUB_RUN_ID 2>/dev/null && break; sleep 5; done
           git show FETCH_HEAD:keys/$GITHUB_RUN_ID > $W/sealed
           openssl pkeyutl -decrypt -inkey $W/k.key -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in $W/sealed -out $W/pass
-          mkdir j out; openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass file:$W/pass -in in.enc | tar xJf - -C j
+          mkdir j out; for f in big.enc in.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass file:$W/pass -in $f | tar xJf - -C j; done
           rm -rf $W
       - name: Run
         run: |
