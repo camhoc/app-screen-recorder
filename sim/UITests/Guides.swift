@@ -217,6 +217,10 @@ final class Guides: GuideCase {
     }
 
     func testGuide09demo() {
+        fresh("Library", demo: "jit-off")
+        step(1, "Settings: tap Enable JIT")
+        tap("Settings", row: true, then: 2.5); shot("g09d-0")
+        tap("Enable JIT", then: 4); shot("g09d-0b"); pause(26); shot("g09d-0c"); pause(2)
         fresh("Library", demo: "jit-play")
         step(4, "Play turns JIT on by itself")
         tap("Play", exact: true, row: true, then: 6); shot("g09d-1"); pause(20); shot("g09d-2"); pause(8); shot("g09d-3")
