@@ -138,7 +138,7 @@ final class Guides: GuideCase {
     func testGuide12() {
         fresh(game, "Game Page")
         step(2, "Game page › Controls")
-        tap("Controls"); shot("g12-1"); tap("Controller", then: 3); shot("g12-2"); pause(1)
+        tap("Controls"); shot("g12-1"); if find("Game's own") != nil { tap("Game's own", then: 4) } else if let n = find("Controller") { tap(at: CGPoint(x: screen.width * 0.85, y: n.frame.midY), "Controller", then: 4) }; shot("g12-2"); pause(1)
         fresh("Settings")
         step(4, "Settings › Pointer and touch")
         tap("Pointer and touch"); shot("g12-3"); scroll(2); shot("g12-4")
