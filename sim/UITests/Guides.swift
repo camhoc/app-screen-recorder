@@ -103,7 +103,7 @@ final class Guides: GuideCase {
         tap("Advanced"); tap("Live logs"); shot("g08-3"); pause(1)
         fresh(game, "Game Page", "Advanced")
         step(3, "Turn on Crash debug")
-        tap("Crash debug"); shot("g08-4"); pause(1)
+        pause(3); tap("Crash debug"); shot("g08-4"); pause(1)
         fresh("Settings")
         step(4, "Settings › Logs › Share Logs")
         tap("Logs", exact: true, row: true); shot("g08-5"); pause(1)
