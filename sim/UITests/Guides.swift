@@ -207,7 +207,7 @@ final class Guides: GuideCase {
     }
 
     func testGuide07demo() {
-        fresh("Library", demo: "stopped")
+        fresh(demo: "stopped")
         step(1, "The game stopped: tap Get Help")
         wait("Get Help"); shot("g07d-1"); tap("Get Help", exact: true, row: true, then: 3); shot("g07d-2")
         step(2, "Send Report (blocked in the example copy)")
@@ -227,7 +227,7 @@ final class Guides: GuideCase {
                                  (2, "start-offline", ["No connection", "Offline", "The game is starting"]),
                                  (3, "start-busy", ["Steam says", "The game is starting"]),
                                  (4, "start-memory", ["Not enough memory"])] {
-            fresh("Library", demo: demo)
+            fresh(demo: demo)
             step(n, demo)
             for m in marks { wait(m, 60); pause(3); shot("g10d-\(n)-\(m)") }
             pause(3)
@@ -235,7 +235,7 @@ final class Guides: GuideCase {
     }
 
     func testGuide12demo() {
-        fresh("Library", demo: "session")
+        fresh(demo: "session")
         step(3, "The round button opens the menu")
         pause(6); shot("g12d-1")
         if find("Game menu") != nil { tap("Game menu", exact: true, then: 4) }

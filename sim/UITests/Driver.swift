@@ -152,7 +152,8 @@ class GuideCase: XCTestCase {
         app.terminate(); app.launchEnvironment["GUIDE_DEMO"] = demo; app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
         pause(3)
-        quietStart()
+        // With no path the example screen itself is wanted: its own "Not Now" or "Close" must stay.
+        if !path.isEmpty { quietStart() }
         for label in path {
             guard let e = reveal(label, exact: label == "JIT", row: label != "Library") else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
