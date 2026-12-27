@@ -124,9 +124,12 @@ class GuideCase: XCTestCase {
         return find(label, exact: exact, row: row, under: under)
     }
 
+    /// Rows of that panel: its title leaves the screen with the first drag.
+    static let panel: Set<String> = ["Game settings", "Fix this game", "Display", "Controls", "Fixes", "Steam Cloud", "Achievements", "Game files", "Mods", "Advanced"]
+
     func drag(up: Bool, by part: CGFloat = 0.32) {
         // On an iPad held sideways a game's settings are a panel of their own at the right.
-        let x = screen.width > 900 && nodes().contains { $0.label == "Game settings" && $0.frame.minX > screen.width / 2 } ? 0.82 : 0.5
+        let x = screen.width > 900 && nodes().contains { Self.panel.contains($0.label) && $0.frame.minX > screen.width * 0.6 } ? 0.82 : 0.5
         if isSlow {
             let d = max(part, 0.3), a = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.82 : 0.82 - d))
             let b = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.82 - d : 0.82))
