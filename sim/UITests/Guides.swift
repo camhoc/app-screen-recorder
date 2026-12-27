@@ -64,7 +64,7 @@ final class Guides: GuideCase {
         step(2, "Tap Download and install")
         pause(1); tap("Download and install", under: "Visual C++ 2015-2022", then: 2); shot("g06-2")
         for _ in 0..<12 { if find("Install again", under: "Visual C++ 2015-2022") != nil { break }; pause(5) }
-        step(3, "It says Installed"); shot("g06-3"); pause(1.5)
+        shot("g06-3"); pause(1.5)
         fresh("Settings", "Runtimes")
         step(4, "Wine Mono, XAudio2 and Gecko")
         pause(1); scroll(5); shot("g06-4")
@@ -103,8 +103,7 @@ final class Guides: GuideCase {
         fresh("Settings")
         step(4, "Settings › Logs › Share Logs")
         tap("Logs", exact: true, row: true); shot("g08-5"); pause(1)
-        if let e = reveal("Share Logs") { log("SEEN \(e.frame)") }
-        scroll(2); shot("g08-6")
+        tap("Share Logs", then: 6); shot("g08-6"); pause(1)
     }
 
     /// Nothing can start here (the engine is left out): this shows what the starting screen does by itself.
@@ -119,19 +118,19 @@ final class Guides: GuideCase {
         fresh("Settings")
         step(1, "Settings › Stores: pick one to sign in")
         tap("Epic Games"); shot("g11-1"); pause(1)
-        fresh("Store")
-        step(3, "Store › Other")
-        tap("Other", row: true); shot("g11-2"); pause(1)
+        fresh("Library", "Add a Game")
+        step(3, "Get Battle.net, at the top")
+        tap("Get Battle.net", then: 8); shot("g11-2"); pause(6); shot("g11-3b"); pause(1)
         fresh("Library")
         step(4, "Library: tap +, Add a Game, pick its .exe")
         tap("Add a Game", row: true, then: 3); shot("g11-3")
-        for name in ["Games", "Celeste"] where find(name, row: true) != nil { tap(name, row: true, then: 2) }
-        shot("g11-4"); pause(1)
+        for name in ["Games", "Celeste", "Celeste.exe"] where find(name, row: true) != nil { tap(name, row: true, then: 2) }
+        pause(2); shot("g11-4"); pause(1)
         fresh("Library", "Add a Game")
         step(2, "Import a Folder or ZIP › Choose a Folder or ZIP")
         tap("Import a Folder or ZIP", then: 2); shot("g11-5")
         tap("Choose a Folder or ZIP", then: 5); shot("g11-6")
-        for name in ["On My iPhone", "On My iPad", "Downloads"] where find(name) != nil { tap(name, then: 3); shot("g11-\(name)") }
+        for name in ["Browse", "On My iPhone", "On My iPad", "Downloads"] where find(name) != nil { tap(name, then: 3); shot("g11-\(name)") }
         if find("My Game") != nil { tap("My Game", then: 3); shot("g11-7"); tap("Open", exact: true, row: true, then: 6); shot("g11-8") }
         pause(2)
     }
@@ -139,7 +138,7 @@ final class Guides: GuideCase {
     func testGuide12() {
         fresh(game, "Game Page")
         step(2, "Game page › Controls")
-        tap("Controls"); shot("g12-1"); scroll(2); shot("g12-2")
+        tap("Controls"); shot("g12-1"); tap("Controller", then: 3); shot("g12-2"); pause(1)
         fresh("Settings")
         step(4, "Settings › Pointer and touch")
         tap("Pointer and touch"); shot("g12-3"); scroll(2); shot("g12-4")
@@ -152,7 +151,8 @@ final class Guides: GuideCase {
         fresh("Settings")
         step(2, "External drives › Add drive or folder")
         tap("External drives"); shot("g13-2")
-        tap("Add drive or folder", then: 5); shot("g13-3"); pause(1)
+        tap("Add drive or folder", then: 5); shot("g13-3")
+        if find("Browse") != nil { tap("Browse", then: 4) }; shot("g13-3b"); pause(1)
         fresh(game, "Game Page", "Steam")
         step(4, "Steam page › Install Location")
         pause(1); _ = reveal("Install Location"); shot("g13-4"); pause(1.5)
