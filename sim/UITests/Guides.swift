@@ -213,7 +213,13 @@ final class Guides: GuideCase {
         step(2, "Send Report (blocked in the example copy)")
         pause(1); tap("Send Report", then: 4); shot("g07d-3"); wait("Apply", 60); pause(3)
         step(3, "Read the answer and apply")
-        shot("g07d-4"); if find("Apply") != nil { tap("Apply", then: 4) }; shot("g07d-5"); pause(2)
+        shot("g07d-4"); drag(up: true); shot("g07d-5")
+        for i in 6...9 {
+            if find("Apply to") != nil { tap("Apply to", row: true, then: 4); shot("g07d-\(i)"); break }
+            if !tap("Next", exact: true, row: true, then: 3) { break }
+            shot("g07d-\(i)")
+        }
+        pause(2)
     }
 
     func testGuide09demo() {
