@@ -177,6 +177,8 @@ class GuideCase: XCTestCase {
         for label in path {
             guard let e = reveal(label, exact: label == "JIT", row: label != "Library") else { log("NOWAY \(label)"); shot("noway-\(label)"); return }
             press(e, hold: label == "Fallout: New Vegas" ? 1.2 : 0); pause(1.4)
+            // A tap while the cover's menu still opens can be lost: the menu's own words are still there then.
+            if label == "Game Page", let again = find("Game Page"), find("Uninstall", exact: true) != nil { press(again, hold: 0); pause(1.4) }
         }
         pause(0.4)
     }
