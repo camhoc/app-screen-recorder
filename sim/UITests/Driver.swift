@@ -111,7 +111,7 @@ class GuideCase: XCTestCase {
 
     /// Scrolls slowly until the text is clear of the floating bars.
     func reveal(_ label: String, exact: Bool = false, row: Bool = false, under: String? = nil, tries: Int = 14) -> Node? {
-        let isTab = ["Library", "Store", "Downloads", "Settings", "Search", "Add a Game", "JIT and Memory+"].contains(label)
+        let isTab = ["Library", "Store", "Downloads", "Settings", "Search", "Add a Game", "JIT and Memory+", "Browse", "On My iPhone", "On My iPad"].contains(label)
         for _ in 0..<tries {
             if let e = find(label, exact: exact, row: row, under: under) {
                 if e.frame.midY > 120, e.frame.midY < screen.height - 130 { return e }
