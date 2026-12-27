@@ -8,6 +8,10 @@ final class Guides: GuideCase {
 
     /// Runs first: the setup shows until it is finished or skipped.
     func testGuide01() {
+        if find("Get started") == nil {     // another test skipped the welcome page already
+            app.terminate(); app.launchArguments = ["-madeiraOnboardingDone", "0"]; app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 30); turn(); pause(3)
+        }
         step(3, "First open: tap Get started")
         shot("g01-0"); tap("Get started"); shot("g01-1")
         for i in 2..<8 {

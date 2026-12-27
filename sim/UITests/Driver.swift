@@ -18,9 +18,19 @@ class GuideCase: XCTestCase {
         if ProcessInfo.processInfo.environment["GUIDE_SIDEWAYS"] == "1" { XCUIDevice.shared.orientation = .landscapeLeft }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
-        screen = app.frame
+        turn()
         log("SCREEN \(screen.width) \(screen.height)")
         pause(3)
+    }
+
+    /// Holds the iPad sideways: the simulator can miss the first turn, so look at the app's own size and turn again.
+    func turn() {
+        screen = app.frame
+        guard ProcessInfo.processInfo.environment["GUIDE_SIDEWAYS"] == "1" else { return }
+        for _ in 0..<4 where screen.width < screen.height {
+            XCUIDevice.shared.orientation = .portrait; pause(1); XCUIDevice.shared.orientation = .landscapeLeft; pause(3)
+            screen = app.frame; log("TURNED \(screen.width) \(screen.height)")
+        }
     }
 
     func log(_ s: String) {
@@ -158,7 +168,7 @@ class GuideCase: XCTestCase {
         log("CUT"); slow(false)
         app.terminate(); app.launchEnvironment["GUIDE_DEMO"] = demo; app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
-        pause(3)
+        turn(); pause(3)
         // With no path the example screen itself is wanted: its own "Not Now" or "Close" must stay.
         if demo.isEmpty || !path.isEmpty { quietStart() }
         for label in path {
