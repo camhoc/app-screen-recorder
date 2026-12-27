@@ -211,7 +211,7 @@ final class Guides: GuideCase {
         step(1, "The game stopped: tap Get Help")
         wait("Get Help"); shot("g07d-1"); tap("Get Help", exact: true, row: true, then: 3); shot("g07d-2")
         step(2, "Send Report (blocked in the example copy)")
-        pause(1); tap("Send Report", then: 4); shot("g07d-3"); wait("Apply", 60); pause(3)
+        pause(1); tap("Send Report", then: 4); shot("g07d-3"); wait("What happened", 60); pause(3)
         step(3, "Read the answer and apply")
         shot("g07d-4"); drag(up: true); shot("g07d-5")
         for i in 6...9 {
