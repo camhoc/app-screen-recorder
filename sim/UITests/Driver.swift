@@ -115,17 +115,19 @@ class GuideCase: XCTestCase {
     }
 
     func drag(up: Bool, by part: CGFloat = 0.32) {
+        // On an iPad held sideways a game's settings are a panel of their own at the right.
+        let x = screen.width > 900 && nodes().contains { $0.label == "Game settings" && $0.frame.minX > screen.width / 2 } ? 0.82 : 0.5
         if isSlow {
-            let d = max(part, 0.3), a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.82 : 0.82 - d))
-            let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.82 - d : 0.82))
+            let d = max(part, 0.3), a = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.82 : 0.82 - d))
+            let b = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.82 - d : 0.82))
             log("DRAG \(d)")
             a.press(forDuration: 0.05, thenDragTo: b, withVelocity: XCUIGestureVelocity(rawValue: 50), thenHoldForDuration: 0.4)
             log("DRAGGED")
             return
         }
         let d = part
-        let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.34))
-        let b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 - d : 0.34 + d))
+        let a = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.66 : 0.34))
+        let b = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.66 - d : 0.34 + d))
         a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.15)
     }
 
