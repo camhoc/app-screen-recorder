@@ -238,7 +238,7 @@ final class Guides: GuideCase {
         fresh(demo: "session")
         step(3, "The round button opens the menu")
         pause(6); shot("g12d-1")
-        if find("Game menu") != nil { tap("Game menu", exact: true, then: 4) }
+        tap(at: CGPoint(x: app.frame.width - 33, y: 105), "Game menu", then: 4)
         shot("g12d-2"); if find("Touch controls") != nil { tap("Touch controls", then: 4) }; shot("g12d-3"); pause(2)
     }
 

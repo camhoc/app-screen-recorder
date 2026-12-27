@@ -145,6 +145,13 @@ class GuideCase: XCTestCase {
         return true
     }
 
+    /// A tap on a place: the floating button in a game reports the whole screen as its frame.
+    func tap(at p: CGPoint, size: CGFloat = 46, _ name: String, then wait: Double = 3) {
+        pause(0.9); log("TAP \(p.x - size / 2) \(p.y - size / 2) \(size) \(size) 0.0 \(name)")
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y)).tap()
+        log("TAPPED \(name)"); pause(isSlow ? wait + 7 : wait)
+    }
+
     /// Starts the next clip from a freshly opened app, walking quietly (no ring, not in a clip) to where it begins.
     /// A tap that failed in one step can't spoil the next one.
     func fresh(_ path: String..., demo: String = "") {
